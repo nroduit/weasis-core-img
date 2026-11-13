@@ -104,7 +104,7 @@ public final class ImageConversion {
    */
   public static int convertToDataType(int cvType) {
     return switch (CvType.depth(cvType)) {
-      case CvType.CV_8U, CvType.CV_8S -> DataBuffer.TYPE_BYTE;
+      case CvType.CV_8U, CvType.CV_8S, CvType.CV_Bool -> DataBuffer.TYPE_BYTE;
       case CvType.CV_16U -> DataBuffer.TYPE_USHORT;
       case CvType.CV_16S -> DataBuffer.TYPE_SHORT;
       case CvType.CV_32S -> DataBuffer.TYPE_INT;
@@ -112,6 +112,21 @@ public final class ImageConversion {
       case CvType.CV_64F -> DataBuffer.TYPE_DOUBLE;
       default -> throw new UnsupportedOperationException("Unsupported CvType value: " + cvType);
     };
+  }
+
+  /**
+   * Returns a CV_8U copy (0/1 values) of a CV_Bool matrix, or the matrix itself for any other
+   * depth. The Java bindings refuse to read or write the bytes of a CV_Bool matrix, so a boolean
+   * mask is copied to CV_8U before its data is accessed. The caller releases the result when it
+   * differs from the input.
+   */
+  public static Mat boolToByteDepth(Mat matrix) {
+    if (matrix == null || CvType.depth(matrix.type()) != CvType.CV_Bool) {
+      return matrix;
+    }
+    Mat dst = new Mat();
+    matrix.convertTo(dst, CvType.CV_8UC(matrix.channels()));
+    return dst;
   }
 
   public static ImageCV toMat(RenderedImage img) {
@@ -259,7 +274,14 @@ public final class ImageConversion {
   private static void populateRasterFromMat(Mat matrix, WritableRaster raster) {
     DataBuffer buf = raster.getDataBuffer();
     if (buf instanceof DataBufferByte buffer) {
-      matrix.get(0, 0, buffer.getData());
+      Mat bytes = boolToByteDepth(matrix);
+      try {
+        bytes.get(0, 0, buffer.getData());
+      } finally {
+        if (bytes != matrix) {
+          bytes.release();
+        }
+      }
     } else if (buf instanceof DataBufferUShort buffer) {
       matrix.get(0, 0, buffer.getData());
     } else if (buf instanceof DataBufferShort buffer) {

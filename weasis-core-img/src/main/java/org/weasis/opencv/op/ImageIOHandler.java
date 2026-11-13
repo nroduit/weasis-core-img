@@ -294,6 +294,9 @@ public final class ImageIOHandler {
     if (depth == CvType.CV_8U || depth == CvType.CV_16U) {
       return source;
     }
+    if (depth == CvType.CV_Bool) {
+      return ImageConversion.boolToByteDepth(source);
+    }
     var dstImg = new Mat();
     source.convertTo(dstImg, CvType.CV_16UC(source.channels()));
     return dstImg;

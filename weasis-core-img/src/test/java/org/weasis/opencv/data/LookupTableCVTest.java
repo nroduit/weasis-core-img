@@ -220,6 +220,20 @@ class LookupTableCVTest {
     }
 
     @Test
+    void transforms_bool_mask_through_its_zero_and_one_entries() {
+      var lut = new LookupTableCV(new byte[] {10, (byte) 200});
+
+      try (var mask = new ImageCV(new Size(4, 4), CvType.CV_BoolC1, new Scalar(1))) {
+        var result = lut.lookup(mask.toMat());
+
+        assertImageProperties(result, CvType.CV_8UC1, 1);
+        var pixelValue = new byte[1];
+        result.get(3, 3, pixelValue);
+        assertEquals(200, pixelValue[0] & 0xFF);
+      }
+    }
+
+    @Test
     void transforms_multi_channel_byte_image_correctly() {
       var lutData = createSequentialByteArray(256);
       var lut = new LookupTableCV(lutData);

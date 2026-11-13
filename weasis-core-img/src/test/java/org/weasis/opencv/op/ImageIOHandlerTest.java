@@ -234,6 +234,19 @@ class ImageIOHandlerTest {
   }
 
   @Test
+  void write_PNG_stores_a_bool_mask_as_8bit() {
+    var outputPath = tempDir.resolve("mask.png");
+    try (var mask = new ImageCV(4, 4, CvType.CV_BoolC1, new Scalar(1))) {
+      assertTrue(ImageIOHandler.writePNG(mask, outputPath));
+    }
+    try (var read = ImageIOHandler.readImage(outputPath, null)) {
+      assertNotNull(read);
+      assertEquals(CvType.CV_8UC1, read.type());
+      assertEquals(1.0, read.get(0, 0)[0]);
+    }
+  }
+
+  @Test
   void build_thumbnail_keeps_at_least_one_pixel_for_thin_images() {
     try (var image = new ImageCV(5000, 1, CvType.CV_8UC1, new Scalar(10));
         var thumbnail = ImageIOHandler.buildThumbnail(image, new Dimension(100, 100), true)) {

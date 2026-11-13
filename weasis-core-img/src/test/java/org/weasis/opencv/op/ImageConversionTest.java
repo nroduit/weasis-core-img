@@ -31,6 +31,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.opencv.core.Core;
 import org.opencv.core.CvType;
 import org.opencv.core.Mat;
 import org.opencv.core.Scalar;
@@ -461,11 +462,46 @@ class ImageConversionTest {
       return Stream.of(
           Arguments.of(CvType.CV_8U, DataBuffer.TYPE_BYTE),
           Arguments.of(CvType.CV_8S, DataBuffer.TYPE_BYTE),
+          Arguments.of(CvType.CV_Bool, DataBuffer.TYPE_BYTE),
           Arguments.of(CvType.CV_16U, DataBuffer.TYPE_USHORT),
           Arguments.of(CvType.CV_16S, DataBuffer.TYPE_SHORT),
           Arguments.of(CvType.CV_32S, DataBuffer.TYPE_INT),
           Arguments.of(CvType.CV_32F, DataBuffer.TYPE_FLOAT),
           Arguments.of(CvType.CV_64F, DataBuffer.TYPE_DOUBLE));
+    }
+
+    @Test
+    void should_copy_a_bool_matrix_to_byte_depth_and_keep_other_depths() {
+      try (var gray = new ImageCV(new Size(4, 3), CvType.CV_8UC1, new Scalar(0));
+          var mask = new ImageCV()) {
+        gray.put(1, 2, new byte[] {(byte) 255});
+        gray.convertTo(mask, CvType.CV_BoolC1);
+        assertEquals(CvType.CV_BoolC1, mask.type());
+        Mat bytes = ImageConversion.boolToByteDepth(mask);
+        try {
+          assertNotSame(mask, bytes);
+          assertEquals(CvType.CV_8UC1, bytes.type());
+          byte[] data = new byte[12];
+          bytes.get(0, 0, data);
+          assertEquals(1, data[6]);
+          assertEquals(1, Core.countNonZero(bytes));
+        } finally {
+          bytes.release();
+        }
+      }
+      try (var gray = new ImageCV(new Size(4, 3), CvType.CV_8UC1)) {
+        assertSame(gray, ImageConversion.boolToByteDepth(gray));
+      }
+      assertNull(ImageConversion.boolToByteDepth(null));
+    }
+
+    @Test
+    void should_convert_a_bool_mask_to_a_byte_buffered_image() {
+      try (var mask = new ImageCV(new Size(5, 4), CvType.CV_BoolC1, new Scalar(1))) {
+        BufferedImage image = ImageConversion.toBufferedImage((PlanarImage) mask);
+        assertEquals(DataBuffer.TYPE_BYTE, image.getRaster().getDataBuffer().getDataType());
+        assertEquals(1, image.getRaster().getSample(4, 3, 0));
+      }
     }
 
     @Test
