@@ -11,7 +11,7 @@
 
   <properties>
     <revision>${weasis.core.version}.1</revision>
-    <changelist>-SNAPSHOT</changelist> <!-- Remove "-SNAPSHOT" for release -->
+    <changelist></changelist> <!-- Remove "-SNAPSHOT" for release -->
     <sha1/>
 
     <weasis.opencv.version>5.1.0</weasis.opencv.version>
