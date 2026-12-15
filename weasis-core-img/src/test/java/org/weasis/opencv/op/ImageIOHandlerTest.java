@@ -124,6 +124,32 @@ class ImageIOHandlerTest {
     assertEquals(testData.grayscaleImage().cols(), readBack.cols());
   }
 
+  @ParameterizedTest
+  // No JPEG 2000 file here: the 5.0.0-dcm library opens it with the narrow file functions, which
+  // keep the 259-character limit on Windows whatever the form of the path
+  @ValueSource(strings = {"output.png", "output.jpg", "output.tif"})
+  void write_then_read_with_a_path_longer_than_the_windows_limit(String name) throws IOException {
+    // 259 characters is the longest path the Windows file functions accept without a prefix
+    Path dir = tempDir;
+    while (dir.toAbsolutePath().toString().length() < 300) {
+      dir = dir.resolve("directory-name-of-thirty-chars");
+    }
+    Path outputPath = dir.resolve(name); // the folders are created by the writer
+    // Redundant segments, as given by a temporary folder declared with a relative path
+    Path redundant = dir.resolve("..").resolve(dir.getFileName()).resolve(name);
+
+    assertTrue(ImageIOHandler.writeImage(testData.grayscaleImage(), outputPath));
+    assertTrue(Files.size(outputPath) > 0);
+
+    for (Path path : new Path[] {outputPath, redundant}) {
+      var readBack = ImageIOHandler.readImage(path, null);
+      assertNotNull(readBack, "Cannot read " + path);
+      assertEquals(testData.grayscaleImage().cols(), readBack.cols());
+      assertEquals(testData.grayscaleImage().rows(), readBack.rows());
+      readBack.release();
+    }
+  }
+
   @Test
   void write_rendered_image_converts_and_saves_successfully() {
     var bufferedImage = createTestBufferedImage(50, 50);
