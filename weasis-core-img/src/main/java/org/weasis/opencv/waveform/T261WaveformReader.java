@@ -15,6 +15,7 @@ import org.opencv.core.CvType;
 import org.opencv.core.Mat;
 import org.opencv.core.MatOfDouble;
 import org.opencv.imgcodecs.DicomWaveformReader;
+import org.weasis.opencv.natives.NativePaths;
 
 /**
  * Reader of a Waveform Data Stream compressed with the T.261 codec (DICOM Supplement 253, lossless
@@ -88,7 +89,7 @@ public final class T261WaveformReader implements WaveformReader {
     MatOfDouble lengthsMat = new MatOfDouble(lengths);
     try {
       DicomWaveformReader reader = new DicomWaveformReader();
-      if (!reader.openFile(file.toString(), positionsMat, lengthsMat)) {
+      if (!reader.openFile(NativePaths.toNativePath(file), positionsMat, lengthsMat)) {
         throw new IllegalArgumentException("Not a decodable T.261 waveform stream: " + file);
       }
       return new T261WaveformReader(reader, samplingFrequency);

@@ -27,6 +27,7 @@ import org.weasis.core.util.FileUtil;
 import org.weasis.opencv.data.ImageCV;
 import org.weasis.opencv.data.MetadataParser;
 import org.weasis.opencv.data.PlanarImage;
+import org.weasis.opencv.natives.NativePaths;
 
 /**
  * Provides image I/O operations for medical imaging applications.
@@ -79,7 +80,7 @@ public final class ImageIOHandler {
   public static ImageCV readImageWithCvException(Path path, List<String> tags) {
     validateReadablePath(path);
 
-    var filename = path.toAbsolutePath().toString();
+    var filename = NativePaths.toNativePath(path);
     if (tags == null) {
       return handleImageConversion(path, Imgcodecs.imread(filename));
     }
@@ -262,7 +263,7 @@ public final class ImageIOHandler {
   private static boolean writeImageInternal(Mat source, Path path, MatOfInt params) {
     try {
       FileUtil.prepareToWriteFile(path);
-      var filename = path.toAbsolutePath().toString();
+      var filename = NativePaths.toNativePath(path);
       var success =
           params != null
               ? Imgcodecs.imwrite(filename, source, params)
