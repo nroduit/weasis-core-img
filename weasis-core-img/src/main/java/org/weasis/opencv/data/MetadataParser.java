@@ -11,6 +11,7 @@ package org.weasis.opencv.data;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import org.opencv.core.Mat;
 import org.opencv.core.MatOfInt;
@@ -29,7 +30,7 @@ public final class MetadataParser {
    *
    * @param metadataList the metadata matrices returned by imreadWithMetadata
    * @param metadataTypes the metadata type indicators
-   * @return list of parsed EXIF tag values as strings
+   * @return an unmodifiable list of the parsed EXIF tag values
    */
   public static List<String> parseExifParseMetadata(
       List<Mat> metadataList, MatOfInt metadataTypes) {
@@ -57,7 +58,7 @@ public final class MetadataParser {
         row.release();
       }
     }
-    return result;
+    return Collections.unmodifiableList(result);
   }
 
   private static String parseTagRow(Mat row) {

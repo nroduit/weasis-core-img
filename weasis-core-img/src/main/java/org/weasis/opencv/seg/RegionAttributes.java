@@ -207,12 +207,12 @@ public class RegionAttributes implements Comparable<RegionAttributes> {
    *
    * @param regions the collection of regions to group
    * @param <E> the region type extending RegionAttributes
-   * @return a map where keys are prefixes and values are sorted lists of regions
+   * @return a new modifiable map where keys are prefixes and values are sorted lists of regions
    */
   public static <E extends RegionAttributes> Map<String, List<E>> groupRegions(
       Collection<E> regions) {
     if (regions == null || regions.isEmpty()) {
-      return Collections.emptyMap();
+      return new HashMap<>();
     }
 
     Map<String, List<E>> groupedRegions = new HashMap<>();

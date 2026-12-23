@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -335,6 +336,16 @@ class RegionAttributesTest {
 
   @Nested
   class Region_grouping_tests {
+
+    @Test
+    void should_return_modifiable_map_for_null_or_empty_collection() {
+      Map<String, List<RegionAttributes>> fromNull = RegionAttributes.groupRegions(null);
+      Map<String, List<RegionAttributes>> fromEmpty = RegionAttributes.groupRegions(List.of());
+
+      assertAll(
+          () -> assertDoesNotThrow(() -> fromNull.put("a", List.of())),
+          () -> assertDoesNotThrow(() -> fromEmpty.put("a", List.of())));
+    }
 
     @Test
     void should_return_empty_map_for_null_or_empty_collection() {

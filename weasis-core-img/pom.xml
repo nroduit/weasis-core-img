@@ -255,8 +255,8 @@
     <profile>
       <id>errorprone</id>
       <properties>
-        <!-- Checks that only flag deliberate code here -->
-        <errorprone.args>-Xep:ReferenceEquality:OFF -Xep:FloatingPointLiteralPrecision:OFF -Xep:ArrayRecordComponent:OFF -Xep:ImmutableEnumChecker:OFF -Xep:StatementSwitchToExpressionSwitch:OFF</errorprone.args>
+        <!-- Checks that only flag deliberate code or style here -->
+        <errorprone.args>-Xep:ReferenceEquality:OFF -Xep:FloatingPointLiteralPrecision:OFF -Xep:ArrayRecordComponent:OFF -Xep:ImmutableEnumChecker:OFF -Xep:StatementSwitchToExpressionSwitch:OFF -Xep:ExposedPrivateType:OFF -Xep:EffectivelyPrivate:OFF</errorprone.args>
       </properties>
       <build>
         <plugins>

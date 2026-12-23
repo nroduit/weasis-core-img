@@ -239,6 +239,7 @@ class RegionTest {
       var segments = Region.buildSegmentList((PlanarImage) null);
 
       assertTrue(segments.isEmpty());
+      assertDoesNotThrow(() -> segments.add(new Segment()));
     }
 
     @Test
@@ -281,6 +282,8 @@ class RegionTest {
       var segments = Region.buildSegmentList(List.<MatOfPoint>of(), hierarchy);
 
       assertTrue(segments.isEmpty());
+      // modifiable, as the list built from contours
+      assertDoesNotThrow(() -> segments.add(new Segment()));
     }
 
     @Test

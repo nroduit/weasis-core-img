@@ -446,7 +446,7 @@ public final class FileUtil {
     if (absBytes < unit) {
       return bytes + " B";
     }
-    int exp = (int) (Math.log(absBytes) / Math.log(unit));
+    int exp = (int) (Math.log((double) absBytes) / Math.log(unit));
     long threshold = (long) Math.ceil(Math.pow(unit, exp) * (unit - 0.05));
     if (exp < 6 && absBytes >= threshold - ((threshold & 0xFFF) == 0xD00 ? 51 : 0)) {
       exp++;
