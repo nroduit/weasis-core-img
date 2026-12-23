@@ -463,7 +463,7 @@ public final class ImageConversion {
     return swapped;
   }
 
-  @SuppressWarnings("java:S1874") // BufferedImage constructor requires Hashtable
+  @SuppressWarnings({"java:S1874", "JdkObsolete"}) // BufferedImage constructor requires Hashtable
   private static Hashtable<String, Object> createImageProperties(RenderedImage img) {
     String[] keys = img.getPropertyNames();
     if (keys == null || keys.length == 0) {

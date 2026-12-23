@@ -18,6 +18,7 @@ mvn -f weasis-core-img clean install                        # the bundle module 
 mvn -f weasis-core-img test                                 # tests only
 mvn -f weasis-core-img test -Dtest=ImageCVTest#methodName          # one test class or method
 mvn -Pcoverage -f weasis-core-img verify                    # JaCoCo coverage, as CI and SonarCloud
+mvn -Perrorprone -f weasis-core-img clean test-compile      # Error Prone analysis, warnings only (JDK 21+)
 mvn -f weasis-core-img spotless:apply                       # format and license header, before committing
 ```
 
@@ -33,7 +34,9 @@ A change is complete when:
 
 - `mvn -f weasis-core-img spotless:apply` has been run and `mvn -f weasis-core-img verify` passes.
 - New behavior has tests, and a fixed bug has a test that failed before the fix.
-- The build adds no new compiler or Sonar warning in the changed code.
+- The build adds no new compiler, Sonar or Error Prone warning in the changed code.
+  Fix a finding only if it is a real defect or if the fix makes the code clearer.
+  Otherwise suppress that rule at the narrowest scope, with the reason in a comment: `@SuppressWarnings("java:Sxxxx")` for Sonar, `@SuppressWarnings("CheckName")` for Error Prone; use `NOSONAR` only where an annotation is not possible.
 - `docs/RISK_COVERAGE.md` is updated when a change adds or removes tests for a risk category it lists.
 - The description of the change says how it was verified.
 
