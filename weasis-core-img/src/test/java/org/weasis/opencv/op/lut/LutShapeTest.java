@@ -12,6 +12,7 @@ package org.weasis.opencv.op.lut;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -271,6 +272,21 @@ class LutShapeTest {
           };
 
       assertSame(expected, LutShape.getLutShape(input));
+    }
+
+    @Test
+    void find_lowercase_names_whatever_the_default_locale() {
+      // In Turkish, "i" in upper case is a dotted capital I
+      var previousLocale = Locale.getDefault();
+      Locale.setDefault(Locale.forLanguageTag("tr-TR"));
+      try {
+        assertAll(
+            () -> assertSame(LutShape.LINEAR, LutShape.getLutShape("linear")),
+            () -> assertSame(LutShape.SIGMOID, LutShape.getLutShape("sigmoid")),
+            () -> assertSame(LutShape.LOG_INV, LutShape.getLutShape("log_inv")));
+      } finally {
+        Locale.setDefault(previousLocale);
+      }
     }
 
     @ParameterizedTest

@@ -9,6 +9,7 @@
  */
 package org.weasis.opencv.waveform;
 
+import java.util.Locale;
 import org.opencv.core.CvType;
 
 /**
@@ -69,7 +70,7 @@ public enum WaveformSampleInterpretation {
     if (definedTerm == null) {
       throw new IllegalArgumentException("Waveform Sample Interpretation is required");
     }
-    String term = definedTerm.trim().toUpperCase();
+    String term = definedTerm.trim().toUpperCase(Locale.ROOT);
     for (WaveformSampleInterpretation value : values()) {
       if (value.name().equals(term)) {
         return value;

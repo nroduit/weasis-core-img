@@ -9,6 +9,7 @@
  */
 package org.weasis.opencv.op.lut;
 
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
 import org.weasis.core.util.StringUtil;
@@ -191,7 +192,7 @@ public final class LutShape {
     if (!StringUtil.hasText(shape)) {
       return null;
     }
-    return switch (shape.trim().toUpperCase()) {
+    return switch (shape.trim().toUpperCase(Locale.ROOT)) {
       case "LINEAR" -> LINEAR;
       case "LINEAR_EXACT" -> LINEAR_EXACT;
       case "SIGMOID" -> SIGMOID;

@@ -12,13 +12,14 @@ package org.weasis.opencv.seg;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.awt.Color;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayNameGeneration;
@@ -575,7 +576,7 @@ class RegionAttributesTest {
     }
 
     @Test
-    void should_handle_concurrent_modifications_safely() throws InterruptedException {
+    void should_handle_concurrent_modifications_safely() throws Exception {
       var regions =
           Collections.synchronizedList(
               Stream.generate(
@@ -583,26 +584,31 @@ class RegionAttributesTest {
                   .limit(100)
                   .toList());
 
-      var results = new ConcurrentHashMap<String, Integer>();
       var threadCount = 10;
-      var latch = new CountDownLatch(threadCount);
+      var startGate = new CountDownLatch(1);
+      var futures = new ArrayList<Future<Integer>>();
+      var results = new ArrayList<Integer>();
 
       ExecutorService executor = Executors.newFixedThreadPool(threadCount);
-      for (int i = 0; i < threadCount; i++) {
-        executor.submit(() -> {
-          try {
-            var groupedRegions = RegionAttributes.groupRegions(regions);
-            results.put(Thread.currentThread().getName(), groupedRegions.size());
-          } finally {
-            latch.countDown();
-          }
-        });
+      try {
+        for (int i = 0; i < threadCount; i++) {
+          futures.add(
+              executor.submit(() -> {
+                startGate.await();
+                return RegionAttributes.groupRegions(regions).size();
+              }));
+        }
+        startGate.countDown();
+        // get() rethrows what a worker threw
+        for (var future : futures) {
+          results.add(future.get(5, TimeUnit.SECONDS));
+        }
+      } finally {
+        executor.shutdownNow();
       }
 
-      assertTrue(latch.await(5, TimeUnit.SECONDS), "All threads should complete");
-
       // All threads should produce the same result for the same input
-      var uniqueResults = results.values().stream().distinct().toList();
+      var uniqueResults = results.stream().distinct().toList();
       assertEquals(1, uniqueResults.size(), "All threads should produce consistent results");
     }
 

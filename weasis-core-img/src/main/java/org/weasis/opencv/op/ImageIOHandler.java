@@ -15,6 +15,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import org.opencv.core.CvException;
 import org.opencv.core.CvType;
@@ -284,7 +285,7 @@ public final class ImageIOHandler {
 
   private static Path ensurePngExtension(Path path) {
     var fileName = path.getFileName().toString();
-    if (!fileName.toLowerCase().endsWith(".png")) {
+    if (!fileName.toLowerCase(Locale.ROOT).endsWith(".png")) {
       return path.resolveSibling(FileUtil.nameWithoutExtension(fileName) + ".png");
     }
     return path;

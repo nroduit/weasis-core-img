@@ -10,6 +10,7 @@
 package org.weasis.opencv.natives;
 
 import java.nio.file.Path;
+import java.util.Locale;
 import java.util.Map;
 import org.opencv.core.Core;
 
@@ -115,7 +116,7 @@ public final class NativeLibrary {
     if (rawOsName.isBlank()) {
       throw new IllegalStateException("OS name system property is null or empty");
     }
-    var osName = rawOsName.toLowerCase();
+    var osName = rawOsName.toLowerCase(Locale.ROOT);
     if (osName.startsWith("win")) {
       return OS_WINDOWS;
     }
@@ -135,7 +136,7 @@ public final class NativeLibrary {
     if (rawOsArch.isBlank()) {
       throw new IllegalStateException("OS architecture system property is null or empty");
     }
-    var osArch = ARCH_MAPPINGS.get(rawOsArch.toLowerCase());
+    var osArch = ARCH_MAPPINGS.get(rawOsArch.toLowerCase(Locale.ROOT));
     if (osArch == null) {
       throw new UnsupportedOperationException(
           "Unsupported architecture: "
