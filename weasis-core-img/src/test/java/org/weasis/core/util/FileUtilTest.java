@@ -315,10 +315,10 @@ class FileUtilTest {
       Files.createDirectories(subDir2);
 
       // Create files at various levels
-      Files.write(rootDir.resolve("root.txt"), "root content".getBytes());
-      Files.write(subDir1.resolve("sub1.txt"), "sub1 content".getBytes());
-      Files.write(subDir2.resolve("sub2.txt"), "sub2 content".getBytes());
-      Files.write(nestedDir.resolve("nested.txt"), "nested content".getBytes());
+      Files.writeString(rootDir.resolve("root.txt"), "root content");
+      Files.writeString(subDir1.resolve("sub1.txt"), "sub1 content");
+      Files.writeString(subDir2.resolve("sub2.txt"), "sub2 content");
+      Files.writeString(nestedDir.resolve("nested.txt"), "nested content");
 
       FileUtil.recursiveDelete(rootDir, false); // Keep root
 
@@ -389,7 +389,7 @@ class FileUtilTest {
       var createdFiles = new ArrayList<Path>();
       for (int i = 0; i < 100; i++) {
         var file = testDir.resolve("file" + i + ".txt");
-        Files.write(file, ("Content " + i).getBytes());
+        Files.writeString(file, "Content " + i);
         createdFiles.add(file);
       }
 
@@ -419,7 +419,7 @@ class FileUtilTest {
     @Test
     void should_handle_file_instead_of_directory() throws IOException {
       var file = tempDir.resolve("not_a_directory.txt");
-      Files.write(file, "content".getBytes());
+      Files.writeString(file, "content");
 
       assertDoesNotThrow(() -> FileUtil.recursiveDelete(file));
       assertTrue(Files.exists(file), "File should remain unchanged when not a directory");
@@ -618,6 +618,7 @@ class FileUtilTest {
     @Test
     void should_throw_when_stream_copy_is_interrupted_after_some_bytes() {
       var testFile = tempDir.resolve("interrupted.dat");
+      @SuppressWarnings("InputStreamSlowMultibyteRead") // fails after a few bytes
       var inputStream =
           new InputStream() {
             private int count;
@@ -729,8 +730,8 @@ class FileUtilTest {
       var sourceDir = tempDir.resolve("source");
       var subDir = sourceDir.resolve("subdir");
       Files.createDirectories(subDir);
-      Files.write(sourceDir.resolve("file1.txt"), "content1".getBytes());
-      Files.write(subDir.resolve("file2.txt"), "content2".getBytes());
+      Files.writeString(sourceDir.resolve("file1.txt"), "content1");
+      Files.writeString(subDir.resolve("file2.txt"), "content2");
 
       var targetDir = tempDir.resolve("target");
 
@@ -752,8 +753,8 @@ class FileUtilTest {
       Files.createDirectories(sourceDir);
       Files.createDirectories(targetDir);
 
-      Files.write(sourceDir.resolve("file.txt"), "new content".getBytes());
-      Files.write(targetDir.resolve("file.txt"), "old content".getBytes());
+      Files.writeString(sourceDir.resolve("file.txt"), "new content");
+      Files.writeString(targetDir.resolve("file.txt"), "old content");
 
       FileUtil.copyFolder(sourceDir, targetDir, StandardCopyOption.REPLACE_EXISTING);
 
@@ -781,6 +782,7 @@ class FileUtilTest {
   }
 
   // Helper classes for testing edge cases
+  @SuppressWarnings("InputStreamSlowMultibyteRead") // fails at the first byte
   private static class FailingInputStream extends InputStream {
     @Override
     public int read() throws IOException {
@@ -790,7 +792,7 @@ class FileUtilTest {
 
   private static class InterruptingImageInputStream extends MemoryCacheImageInputStream {
     public InterruptingImageInputStream() {
-      super(new ByteArrayInputStream("dummy".getBytes()));
+      super(new ByteArrayInputStream("dummy".getBytes(StandardCharsets.UTF_8)));
     }
 
     @Override

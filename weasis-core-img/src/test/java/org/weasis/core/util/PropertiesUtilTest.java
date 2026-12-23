@@ -16,6 +16,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Properties;
 import java.util.concurrent.CompletableFuture;
@@ -471,8 +472,8 @@ class PropertiesUtilTest {
     @Test
     void should_handle_invalid_file_permissions_gracefully() throws IOException {
       assumeTrue(
-          System.getProperty("os.name").toLowerCase().contains("linux")
-              || System.getProperty("os.name").toLowerCase().contains("mac"));
+          System.getProperty("os.name").toLowerCase(Locale.ROOT).contains("linux")
+              || System.getProperty("os.name").toLowerCase(Locale.ROOT).contains("mac"));
 
       PropertiesUtil.storeProperties(propertiesFile, testProperties, "Permission test");
       var success = propertiesFile.toFile().setReadable(false);

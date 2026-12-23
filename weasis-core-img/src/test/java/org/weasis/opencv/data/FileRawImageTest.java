@@ -267,7 +267,7 @@ class FileRawImageTest {
     void should_handle_file_size_operations() throws IOException {
       var testFile = tempDir.resolve("size_test.wcv");
       var testContent = "test content for size verification";
-      Files.write(testFile, testContent.getBytes());
+      Files.writeString(testFile, testContent);
 
       var rawImg = new FileRawImage(testFile);
       var expectedSize = Files.size(testFile);
@@ -285,9 +285,8 @@ class FileRawImageTest {
           };
 
       for (var testCase : testCases) {
-        var path = tempDir.resolve(testCase[0]);
-        var rawImg = new FileRawImage(path);
-        var fileName = path.getFileName();
+        var rawImg = new FileRawImage(tempDir.resolve(testCase[0]));
+        var fileName = rawImg.path().getFileName();
 
         assertEquals(testCase[1], fileName != null ? fileName.toString() : "");
       }

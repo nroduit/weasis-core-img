@@ -34,7 +34,6 @@ class ContourTopologyTest {
   // Test data factory methods
   private static final Point ORIGIN = new Point(0, 0);
   private static final Point UNIT_X = new Point(1, 0);
-  private static final Point UNIT_Y = new Point(0, 1);
   private static final Point POINT_1_2 = new Point(1, 2);
   private static final Point POINT_3_4 = new Point(3, 4);
   private static final Point POINT_5_6 = new Point(5, 6);

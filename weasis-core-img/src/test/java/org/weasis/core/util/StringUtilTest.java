@@ -322,6 +322,7 @@ class StringUtilTest {
       assertTrue(StringUtil.hasLength(input));
     }
 
+    @SuppressWarnings("UnnecessaryStringBuilder") // a CharSequence that is not a String
     static Stream<CharSequence> sequences_without_length() {
       return Stream.of(null, "", new StringBuilder());
     }
@@ -342,6 +343,7 @@ class StringUtilTest {
       assertTrue(StringUtil.hasText(input));
     }
 
+    @SuppressWarnings("UnnecessaryStringBuilder") // a CharSequence that is not a String
     static Stream<CharSequence> sequences_without_text() {
       return Stream.of(null, "", "     ", "\t\n\r", "\u001F\u001C", new StringBuilder());
     }

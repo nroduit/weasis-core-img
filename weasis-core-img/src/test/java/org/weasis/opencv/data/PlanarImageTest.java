@@ -70,15 +70,14 @@ class PlanarImageTest {
     void should_throw_when_converting_unsupported_implementation_to_ImageCV() {
       var unsupportedImage = new UnsupportedPlanarImage();
 
-      var exception =
-          assertThrows(UnsupportedOperationException.class, unsupportedImage::toImageCV);
+      assertThrows(UnsupportedOperationException.class, unsupportedImage::toImageCV);
     }
 
     @Test
     void should_throw_when_converting_unsupported_implementation_to_Mat() {
       var unsupportedImage = new UnsupportedPlanarImage();
 
-      var exception = assertThrows(UnsupportedOperationException.class, unsupportedImage::toMat);
+      assertThrows(UnsupportedOperationException.class, unsupportedImage::toMat);
     }
   }
 
@@ -100,8 +99,7 @@ class PlanarImageTest {
     void should_throw_when_static_conversion_with_unsupported_type() {
       var unsupportedImage = new UnsupportedPlanarImage();
 
-      var exception =
-          assertThrows(UnsupportedOperationException.class, () -> ImageCV.toMat(unsupportedImage));
+      assertThrows(UnsupportedOperationException.class, () -> ImageCV.toMat(unsupportedImage));
     }
   }
 

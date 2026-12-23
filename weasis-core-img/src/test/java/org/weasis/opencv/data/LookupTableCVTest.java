@@ -271,11 +271,10 @@ class LookupTableCVTest {
     }
 
     @ParameterizedTest
-    @ValueSource(ints = {2, 3}) // CV_16UC1 = 18, CV_16SC1 = 19
+    @ValueSource(ints = {2, 3}) // CV_16UC1, CV_16SC1
     void transforms_different_source_types_to_byte_output(int sourceType) {
       var lutData = createSequentialByteArray(256);
       var lut = new LookupTableCV(lutData);
-      int t = CvType.CV_16UC1;
       try (var sourceImage = new ImageCV(new Size(2, 2), sourceType, new Scalar(200))) {
         var result = lut.lookup(sourceImage.toMat());
 

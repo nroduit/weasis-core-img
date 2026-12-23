@@ -14,6 +14,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 import java.io.*;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import javax.imageio.stream.ImageInputStream;
@@ -31,7 +32,7 @@ class StreamUtilTest {
   @TempDir Path tempDir;
 
   private static final String SAMPLE_TEXT = "Hello, StreamUtil Test!";
-  private static final byte[] SAMPLE_BYTES = SAMPLE_TEXT.getBytes();
+  private static final byte[] SAMPLE_BYTES = SAMPLE_TEXT.getBytes(StandardCharsets.UTF_8);
   private static final byte[] LARGE_DATA = createLargeTestData();
 
   private static byte[] createLargeTestData() {
@@ -201,7 +202,7 @@ class StreamUtilTest {
     @ParameterizedTest
     @ValueSource(ints = {1, 5, 100, 1024, 8192, 16384})
     void should_copy_with_various_buffer_sizes(int bufferSize) throws IOException {
-      var testData = ("Buffer size test: " + bufferSize).getBytes();
+      var testData = ("Buffer size test: " + bufferSize).getBytes(StandardCharsets.UTF_8);
       var input = new ByteArrayInputStream(testData);
       var output = new ByteArrayOutputStream();
 
@@ -279,7 +280,7 @@ class StreamUtilTest {
       var targetFile = tempDir.resolve("existing-file.txt");
       Files.writeString(targetFile, "Original content");
 
-      var newData = "New content".getBytes();
+      var newData = "New content".getBytes(StandardCharsets.UTF_8);
       var input = new ByteArrayInputStream(newData);
 
       var result = StreamUtil.copyToFile(input, targetFile);
@@ -374,7 +375,7 @@ class StreamUtilTest {
 
     @Test
     void should_copy_streams_and_close_both() throws IOException {
-      var testData = "Test data for copy and close".getBytes();
+      var testData = "Test data for copy and close".getBytes(StandardCharsets.UTF_8);
       var input = spy(new ByteArrayInputStream(testData));
       var output = spy(new ByteArrayOutputStream());
 
@@ -400,12 +401,15 @@ class StreamUtilTest {
     @Test
     void should_handle_null_streams() {
       assertEquals(-1, StreamUtil.copyAndClose(null, new ByteArrayOutputStream()));
-      assertEquals(-1, StreamUtil.copyAndClose(new ByteArrayInputStream("test".getBytes()), null));
+      assertEquals(
+          -1,
+          StreamUtil.copyAndClose(
+              new ByteArrayInputStream("test".getBytes(StandardCharsets.UTF_8)), null));
     }
 
     @Test
     void should_continue_closing_second_stream_if_first_close_fails() throws IOException {
-      var input = new FailingCloseInputStream("test".getBytes());
+      var input = new FailingCloseInputStream("test".getBytes(StandardCharsets.UTF_8));
       var output = spy(new ByteArrayOutputStream());
 
       var result = StreamUtil.copyAndClose(input, output);
@@ -542,6 +546,7 @@ class StreamUtilTest {
   }
 
   // Helper classes for testing failure scenarios without mocks
+  @SuppressWarnings("InputStreamSlowMultibyteRead") // fails at the first byte
   private static class FailingInputStream extends InputStream {
     @Override
     public int read() throws IOException {

@@ -179,6 +179,7 @@ class SoftHashMapTest {
     }
 
     @Test
+    @SuppressWarnings("ReturnValueIgnored") // the calls are made for their side effects
     void should_maintain_consistency_after_gc_simulation() throws InterruptedException {
       softHashMap.putAll(SAMPLE_DATA);
       var initialSize = softHashMap.size();
@@ -200,6 +201,7 @@ class SoftHashMapTest {
     }
 
     @Test
+    @SuppressWarnings("ReturnValueIgnored") // the calls are made for their side effects
     void should_expunge_stale_entries_using_reflection() throws Exception {
       softHashMap.put("key1", "value1");
       softHashMap.put("key2", "value2");
@@ -447,6 +449,7 @@ class SoftHashMapTest {
     }
 
     @Test
+    @SuppressWarnings("ReturnValueIgnored") // the calls are made for their side effects
     void should_maintain_internal_consistency() {
       softHashMap.putAll(SAMPLE_DATA);
 
@@ -536,6 +539,7 @@ class SoftHashMapTest {
   }
 
   @Test
+  @SuppressWarnings("ReturnValueIgnored") // the calls are made for their side effects
   void concurrent_put_and_remove_keep_the_map_consistent() throws Exception {
     var map = new SoftHashMap<String, String>();
     int threads = 8;

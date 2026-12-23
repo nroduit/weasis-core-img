@@ -85,7 +85,7 @@ class LangUtilTest {
           "Empty iterable properties",
           () -> assertNotNull(result),
           () -> assertFalse(result.iterator().hasNext()),
-          () -> assertTrue(result instanceof Collection),
+          () -> assertInstanceOf(Collection.class, result),
           () -> assertTrue(((Collection<?>) result).isEmpty()));
     }
 

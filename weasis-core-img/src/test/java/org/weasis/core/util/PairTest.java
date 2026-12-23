@@ -13,6 +13,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Locale;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator.ReplaceUnderscores;
 import org.junit.jupiter.api.Nested;
@@ -327,7 +328,8 @@ class PairTest {
     void should_handle_complex_transformations_with_realistic_data() {
       var userProfile = new Pair<>("john_doe", List.of("admin", "user"));
       var transformed =
-          userProfile.mapBoth(username -> username.replace("_", " ").toUpperCase(), List::size);
+          userProfile.mapBoth(
+              username -> username.replace("_", " ").toUpperCase(Locale.ROOT), List::size);
       var final_result = transformed.swap();
 
       assertEquals(2, final_result.first()); // Number of roles

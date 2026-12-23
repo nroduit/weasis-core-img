@@ -52,21 +52,20 @@ class ZipUtilTest {
     @Test
     void should_create_zip_from_directory_with_files() throws IOException {
       // Given
-      var structure =
-          testDataBuilder
-              .directory(sourceFolder)
-              .file("readme.txt", "Welcome to the project")
-              .file(
-                  "config.json",
-                  """
-                  {
-                    "name": "test-project",
-                    "version": "1.0.0"
-                  }
-                  """)
-              .subdirectory("src")
-              .file("Main.java", "public class Main { }")
-              .build();
+      testDataBuilder
+          .directory(sourceFolder)
+          .file("readme.txt", "Welcome to the project")
+          .file(
+              "config.json",
+              """
+              {
+                "name": "test-project",
+                "version": "1.0.0"
+              }
+              """)
+          .subdirectory("src")
+          .file("Main.java", "public class Main { }")
+          .build();
 
       // When
       ZipUtil.zip(sourceFolder, zipFile);
@@ -485,7 +484,6 @@ class ZipUtilTest {
 
   // ================= Helper Classes and Methods =================
 
-  /** Fluent builder for creating test directory structures with real data */
   /** Fluent builder for creating test directory structures with real data */
   private static class TestDataBuilder {
     private Path rootDir;

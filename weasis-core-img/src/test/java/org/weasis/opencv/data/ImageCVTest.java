@@ -54,7 +54,7 @@ class ImageCVTest {
         assertAll(
             () -> assertEquals(expectedBytes, img.physicalBytes()),
             () -> assertEquals(testData.expectedChannels, img.channels()),
-            () -> assertEquals(testData.width * testData.height, img.total()),
+            () -> assertEquals((long) testData.width * testData.height, img.total()),
             () -> assertEquals(testData.expectedElemSize, img.elemSize()));
       }
     }
@@ -147,6 +147,7 @@ class ImageCVTest {
     }
 
     @Test
+    @SuppressWarnings("FutureReturnValueIgnored") // the workers count their own failures
     void should_release_exactly_once_under_concurrent_close() throws InterruptedException {
       // ISO 13485 / IEC 62304 risk: an ImageCV may be released by a worker thread
       // while the UI thread still observes it. Confirm that:

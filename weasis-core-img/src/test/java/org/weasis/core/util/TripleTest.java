@@ -20,6 +20,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
@@ -42,6 +43,7 @@ class TripleTest {
   private static final Double SAMPLE_DOUBLE = 3.14159;
   private static final Boolean SAMPLE_BOOLEAN = true;
   private static final LocalDate SAMPLE_DATE = LocalDate.of(2024, 1, 15);
+  private static final LocalDateTime SAMPLE_DATE_TIME = LocalDateTime.of(2026, 1, 15, 10, 30);
   private static final List<String> SAMPLE_LIST = List.of("apple", "banana", "cherry");
   private static final Map<String, Integer> SAMPLE_MAP = Map.of("key1", 100, "key2", 200);
   private static final Set<Integer> SAMPLE_SET = Set.of(1, 2, 3, 4, 5);
@@ -185,7 +187,7 @@ class TripleTest {
 
     @Test
     void should_handle_complex_objects_equality() {
-      var complex1 = new Triple<>(SAMPLE_LIST, SAMPLE_MAP, LocalDateTime.now());
+      var complex1 = new Triple<>(SAMPLE_LIST, SAMPLE_MAP, SAMPLE_DATE_TIME);
       var complex2 = new Triple<>(SAMPLE_LIST, SAMPLE_MAP, complex1.third());
 
       assertEquals(complex1, complex2);
@@ -304,7 +306,7 @@ class TripleTest {
     void should_handle_null_values_in_transformations() {
       var original = Triple.of((String) null, SAMPLE_INTEGER, (Double) null);
 
-      var transformed = original.mapFirst(x -> x == null ? "NULL" : x.toUpperCase());
+      var transformed = original.mapFirst(x -> x == null ? "NULL" : x.toUpperCase(Locale.ROOT));
       assertEquals("NULL", transformed.first());
 
       var transformedThird = original.mapThird(x -> x == null ? -1.0 : x * 2);
@@ -564,12 +566,11 @@ class TripleTest {
       assertEquals(original, deserialized);
     }
 
-    @SuppressWarnings("unchecked")
     private <T> T deserializeObject(byte[] data, Class<T> type)
         throws IOException, ClassNotFoundException {
       try (var bais = new ByteArrayInputStream(data);
           var ois = new ObjectInputStream(bais)) {
-        return (T) ois.readObject();
+        return type.cast(ois.readObject());
       }
     }
 
@@ -593,7 +594,7 @@ class TripleTest {
               .mapSecond(x -> x * 10)
               .withThird(100.0);
 
-      assertEquals(SAMPLE_STRING.toUpperCase(), result.first());
+      assertEquals(SAMPLE_STRING.toUpperCase(Locale.ROOT), result.first());
       assertEquals(10, result.second());
       assertEquals(100.0, result.third());
     }
@@ -624,7 +625,7 @@ class TripleTest {
           Arguments.of(SAMPLE_BOOLEAN, SAMPLE_DATE, null),
           Arguments.of(SAMPLE_LIST, SAMPLE_MAP, SAMPLE_SET),
           Arguments.of(null, null, null),
-          Arguments.of(SAMPLE_BIG_DECIMAL, LocalDateTime.now(), "test"),
+          Arguments.of(SAMPLE_BIG_DECIMAL, SAMPLE_DATE_TIME, "test"),
           Arguments.of(new int[] {1, 2, 3}, "array", 'c'),
           Arguments.of(Map.of("nested", List.of(1, 2, 3)), SAMPLE_SET, SAMPLE_DOUBLE));
     }
@@ -651,7 +652,7 @@ class TripleTest {
     void should_work_with_different_generic_combinations() {
       var stringIntBool = Triple.of("test", 42, true);
       var listMapSet = Triple.of(SAMPLE_LIST, SAMPLE_MAP, SAMPLE_SET);
-      var dateTimeNumber = Triple.of(SAMPLE_DATE, LocalDateTime.now(), SAMPLE_BIG_DECIMAL);
+      var dateTimeNumber = Triple.of(SAMPLE_DATE, SAMPLE_DATE_TIME, SAMPLE_BIG_DECIMAL);
 
       assertAll(
           () -> assertEquals("test", stringIntBool.first()),

@@ -13,6 +13,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.*;
@@ -51,7 +52,7 @@ class NativeLibraryTest {
   @BeforeEach
   void set_up() {
     originalOut = System.out;
-    System.setOut(new PrintStream(outputCaptor));
+    System.setOut(new PrintStream(outputCaptor, true, StandardCharsets.UTF_8));
     originalOsName = System.getProperty("os.name");
     originalOsArch = System.getProperty("os.arch");
     NativeLibrary.clearCache();
@@ -367,7 +368,7 @@ class NativeLibraryTest {
 
       NativeLibrary.main(new String[] {});
 
-      var capturedOutput = outputCaptor.toString().trim();
+      var capturedOutput = outputCaptor.toString(StandardCharsets.UTF_8).trim();
       assertEquals("linux-x86-64", capturedOutput);
     }
 
@@ -379,7 +380,7 @@ class NativeLibraryTest {
 
       NativeLibrary.main(null);
 
-      var capturedOutput = outputCaptor.toString().trim();
+      var capturedOutput = outputCaptor.toString(StandardCharsets.UTF_8).trim();
       assertEquals("windows-aarch64", capturedOutput);
     }
 

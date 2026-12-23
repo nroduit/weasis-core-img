@@ -594,7 +594,7 @@ class ImageAnalyzerTest {
         assertAll(
             () -> assertEquals(0, result.minVal),
             () -> assertEquals(255, result.maxVal),
-            () -> assertEquals(size * size, img.total()));
+            () -> assertEquals((long) size * size, img.total()));
       }
     }
 

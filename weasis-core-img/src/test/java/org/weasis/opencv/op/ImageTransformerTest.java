@@ -38,7 +38,6 @@ import org.weasis.opencv.natives.NativeLibrary;
 class ImageTransformerTest {
 
   private static final Color RED = new Color(255, 0, 0);
-  private static final Color GREEN = new Color(0, 255, 0);
   private static final Color BLUE = new Color(0, 0, 255);
   private static final Color TRANSPARENT_RED = new Color(255, 0, 0, 128);
 
